@@ -15,6 +15,7 @@ function myRole() {
   if (isOwner) return { key: "owner", title: "Hub owner", sub: "Team Coordinator · AI & Mechatronics", level: "Owner" };
   if (!n) return { key: "anon", title: "Visitor", sub: "No name picked yet", level: "Viewer" };
   if (n === GUEST) return { key: "guest", title: "Guest", sub: "Testing account", level: "Guest" };
+  if (typeof TEST_PEOPLE !== "undefined" && TEST_PEOPLE.includes(n)) return { key: "guest", title: "Test account", sub: "For checking notifications", level: "Tester" };
   const c = chapOf(n); if (c) return { key: isChair() ? "chair" : "chapter", title: c.role, sub: "Chapter Lead Team · IMechE ASOIU", level: isChair() ? "Chair" : "Chapter lead" };
   const t = TEAM.find(x => x.name === n); if (t) return { key: "team", title: t.role, sub: "AI & Mechatronics team", level: "Team member" };
   return { key: "anon", title: "Visitor", sub: "", level: "Viewer" };
@@ -42,17 +43,20 @@ function renderMeChip() {
   el.innerHTML = n ? `${pAv(n)}<span class="mc-t"><b>${esc(first(n))}</b><small>${esc(r.level)}</small></span>` : `<span class="pav anon">?</span><span class="mc-t"><b>Who are you?</b><small>Pick your name</small></span>`;
   el.title = n ? `${n} · your profile` : "Pick your name";
 }
-function unreadNotices() { const r = +lsGet("hub-nread", 0); return NOTICES.filter(n => n.at > r).length; }
+function forMe(n) { return !n.to || n.to.includes(myName()); }
+function addHubNotices() { (typeof HUB_NOTICES === "undefined" ? [] : HUB_NOTICES).forEach(n => { if (!NOTICES.some(x => x.id === n.id)) NOTICES.push({ chat: false, body: "", link: "", ...n }); }); }
+function unreadNotices() { const r = +lsGet("hub-nread", 0); return NOTICES.filter(n => forMe(n) && n.at > r).length; }
 function renderBell() {
   const b = $("bell"); if (!b) return;
   b.hidden = !db; const u = unreadNotices();
   b.querySelector(".bdg").textContent = u > 9 ? "9+" : u; b.querySelector(".bdg").hidden = !u;
   b.classList.toggle("ring", !!u);
+  document.title = (u ? `(${u}) ` : "") + document.title.replace(/^\(\d+\+?\) /, "");
   if (!$("bell-pop").hidden) $("bell-pop").innerHTML = bellHTML();
 }
 function bellHTML() {
   const r = +lsGet("hub-nread", 0);
-  const list = [...NOTICES].sort((a, b) => b.at - a.at).slice(0, 30);
+  const list = NOTICES.filter(forMe).sort((a, b) => b.at - a.at).slice(0, 30);
   return `<div class="op-h"><b>Notifications</b><span class="note">${list.length ? list.length + " total" : ""}</span></div>
     ${isOwner && db && !PREVIEW ? `<button class="btn sm" data-ncompose style="justify-self:stretch;justify-content:center">📣 Notify everyone</button>` : ""}
     ${list.length ? `<div class="nlist">${list.map(n => `<div class="nrow ${n.at > r ? "new" : ""}"><span class="ni">${(NKIND[n.kind] || NKIND.custom)[0]}</span><span><b>${esc(n.title)}</b>${n.body ? `<small>${esc(n.body)}</small>` : ""}<i>${esc(ago(n.at))}</i></span>${n.link ? `<a class="lnk" data-chgo="${esc(n.link)}">Open ›</a>` : "<span></span>"}${isOwner && db && !PREVIEW ? `<button class="ib" data-ndel="${esc(n.id)}" title="Delete for everyone" aria-label="Delete notification">✕</button>` : ""}</div>`).join("")}</div>`
@@ -238,11 +242,12 @@ function renderChatFaces() {
 }
 /* ---------- wiring ---------- */
 function subscribeV26() {
-  renderBell(); renderFab(); renderMeChip();
+  addHubNotices(); renderBell(); renderFab(); renderMeChip();
   let firstSnap = true;
   try { db.collection("notices").onSnapshot(qs => {
     const before = new Set(NOTICES.map(n => n.id));
     NOTICES.length = 0; qs.docs.forEach(d => { const v = d.data(); if (v?.title && v.at) NOTICES.push({ id: d.id, kind: NKIND[v.kind] ? v.kind : "custom", title: String(v.title).slice(0, 90), body: String(v.body || "").slice(0, 400), link: /^#[\w/-]*$/.test(v.link || "") ? v.link : "", chat: !!v.chat, at: +v.at }); });
+    addHubNotices();
     if (!firstSnap) NOTICES.filter(n => !before.has(n.id) && n.at > LOAD_AT - 60000).forEach(toast);
     firstSnap = false; rebuildChat(); renderBell(); renderFab(); renderChat(true);
   }, () => {}); } catch (e) {}

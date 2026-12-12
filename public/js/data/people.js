@@ -12,6 +12,7 @@ const GUEST = "Guest", GUEST_HASH = "3153b6f2b589ad365deba5111f533bd401a334ebf83
 
 /* Personal-link codes, stored only as SHA-256 hashes. New member: add a hash here. */
 const ME_LINKS = {
+ "6c045d48f0742a024a0fa7557989bd391fa5b1052b0c3b3ea9c2a9e2b165972c": "James Bond",
  "b0a23aae777ca313d8c0df863257df5bba832c6914b7b1bd13b4c64432f47f3f": "Ismayil Hajiyev",
  "c09e7246451082ae1c6ac0b929973fe4aba5ade1d9296a2dfb31282b784df4a1": "Hüseyn Amanatov",
  "0b346f0c10265e0fb0b3684e3b11ab8f546c13216d91a2243ab704c327183102": "Amin Mikayilov",
@@ -21,3 +22,6 @@ const ME_LINKS = {
  "6cabaf95ce76fd2172f1204a82b1651382692ffdd6ffa440c5809e743d183982": "Aytaj Taghizade",
  "df8f00c66c3d54b353cd07f34cfa42bf81d03feb0b7e855906116532a68fd78c": "Rail Abdullazade"
 };
+
+/* Test-only identity: reachable only through its personal link, never listed in the picker. */
+const TEST_PEOPLE = ["James Bond"];

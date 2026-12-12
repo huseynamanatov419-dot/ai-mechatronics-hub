@@ -71,7 +71,7 @@ function renderFolder(key) {
       ${isRoot ? `<div class="at-top" style="margin-top:14px">
         <div class="at-kpi hl"><div class="k">Files</div><div class="v">${all}</div><div class="d">${DFOLDERS.length - 1} folders · ${D_META.uploads.length} added in hub</div></div>
         <div class="at-kpi"><div class="k">Proposals</div><div class="v">${nProps}</div><div class="d">minute sheets · 1 duplicate flagged</div></div>
-        <div class="at-kpi"><div class="k">Approved</div><div class="v">${PROPOSALS.filter(p => stageOf(p.id) === "approved").length}</div><div class="d">marked in the hub</div></div>
+        <div class="at-kpi"><div class="k">Approved</div><div class="v">${[propOf("bootcamp"), ...PROPOSALS, propOf("agents")].filter(p => stageOf(p.id) === "approved").length}</div><div class="d">marked in the hub</div></div>
         <div class="at-kpi"><div class="k">Snapshot</div><div class="v" style="font-size:18px">${DRIVE_SYNC.split(",")[0]}</div><div class="d">copied from Drive by Claude</div></div>
       </div>` : ""}
     </div>

@@ -136,3 +136,16 @@ function navSection(id) {
     syncNav();
   }, 0);
 }
+
+/* Page mode: while a section page is open, the header controls (online, bell, profile, theme) float above it */
+(function floatTopRow() {
+  const row = document.querySelector(".top-row"), home = row?.parentElement; if (!row) return;
+  const views = ["team-view", "proj-view", "mentor-view", "drive-view", "rec-view", "insight-view", "cal-view", "guide-view"].map(id => document.getElementById(id)).filter(Boolean);
+  const sync = () => {
+    const open = window.matchMedia("(min-width: 721px)").matches && views.some(v => !v.hidden);
+    if (open && row.parentElement !== document.body) { document.body.appendChild(row); row.classList.add("floating"); }
+    if (!open && row.parentElement !== home) { home.prepend(row); row.classList.remove("floating"); }
+  };
+  const mo = new MutationObserver(sync); views.forEach(v => mo.observe(v, { attributes: true, attributeFilter: ["hidden"] }));
+  window.addEventListener("resize", sync);
+})();
