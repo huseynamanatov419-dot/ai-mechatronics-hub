@@ -63,6 +63,7 @@ async function pushEnable(silent) {
     const sub = (await PUSH.reg.pushManager.getSubscription()) || await PUSH.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     await fetch("/api/subscribe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sub, name: (typeof myName === "function" && myName()) || "" }) });
     pushLs("hub-push-done", "1"); if (!silent) pushCard("on");
+    fetch("/api/notify").catch(() => {});
   } catch (e) { if (!silent) pushCard("nosupport"); }
 }
 document.addEventListener("click", e => {
