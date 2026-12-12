@@ -89,19 +89,22 @@ function approvedHTML() {
 function renderDoc(id, tab) {
   const f = dFile(id); if (!f) return renderFolder("");
   const pd = PROPDOCS[f.id], p = f.prop && propOf(f.prop), ed = isOwner && !!db;
-  const tabs = pd ? DTABS : [["original", "Original PDF", []]];
+  const tabs = pd ? DTABS : [["original", f.ext === "sheet" ? "Live sheet" : "Original PDF", []]];
   tab = tabs.some(t => t[0] === tab) ? tab : tabs[0][0];
   $("dv-h").textContent = p ? p.title : f.name;
   const sec = n => { const s = pd.secs[n]; if (!s) return ""; return `<section class="dsec"><h5>${typeof n === "number" ? n + ". " : ""}${esc(s.t)}</h5>${s.h || `<p class="note">Left empty in the minute sheet.</p>`}</section>`; };
   const body = tab === "original"
-    ? `<div class="pv-sec"><div class="dpdf"><iframe src="d/${f.id}.pdf" title="${esc(f.name)}"></iframe></div>
-        <p class="note" style="margin-top:8px">${f.ext === "sheet" ? "PDF export of the Google Sheet." : f.ext === "pdf" ? "The PDF stored in Google Drive." : "PDF copy of the Word file."} <a class="lnk" href="d/${f.id}.pdf" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`
+    ? (f.ext === "sheet"
+      ? `<div class="pv-sec"><div class="dpdf dsheet"><iframe src="https://docs.google.com/spreadsheets/d/${encodeURIComponent(f.id)}/edit?rm=minimal" title="${esc(f.name)}" allow="clipboard-write"></iframe></div>
+        <p class="note" style="margin-top:8px">The live Google Sheet. Signed in to Google with edit access, you can edit it right here; everyone else sees it read-only. <a class="lnk" href="${dDriveUrl(f)}" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`
+      : `<div class="pv-sec"><div class="dpdf"><iframe src="d/${f.id}.pdf" title="${esc(f.name)}"></iframe></div>
+        <p class="note" style="margin-top:8px">${f.ext === "pdf" ? "The PDF stored in Google Drive." : "PDF copy of the Word file."} <a class="lnk" href="d/${f.id}.pdf" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`)
     : `<div class="pv-sec dread">${DTABS.find(t => t[0] === tab)[2].map(sec).join("")}</div>`;
   $("dv-body").innerHTML = `
     <nav class="ptabs" aria-label="Document sections"><button class="back" data-go="#files/${dFolderById(f.parent).key}">‹ ${esc(dFolderById(f.parent).title)}</button>${tabs.map(([k, t]) => `<button class="${k === tab ? "on" : ""}" data-go="#files/doc/${f.id}/${k}">${t}</button>`).join("")}</nav>
     <div class="pv-sec dhead">${crumbs(f.parent, p ? p.title : f.name)}
       <div class="dh-row"><div class="dh-file"><span class="dr-ic k-${f.ext}">${DICON[f.ext]}</span><div><b>${esc(f.name)}</b><p class="note">${f.ext === "sheet" ? "Google Sheet" : f.ext === "pdf" ? "PDF document" : "Word document"} · ${dSize(f.size)} · changed ${dDate(f.modified)}</p></div></div>
-        <div class="dh-act">${f.local ? `<span class="pill track">Added in hub · not in Drive yet</span>` : `<a class="btn ghost sm" href="${dDriveUrl(f)}" target="_blank" rel="noopener">Open in Drive ↗</a>`}<a class="btn ghost sm" href="d/${f.id}.pdf" download="${esc(f.name.replace(/\.\w+$/, ""))}.pdf">PDF ⤓</a></div></div>
+        <div class="dh-act">${f.local ? `<span class="pill track">Added in hub · not in Drive yet</span>` : `<a class="btn ghost sm" href="${dDriveUrl(f)}" target="_blank" rel="noopener">Open in Drive ↗</a>`}<a class="btn ghost sm" href="${f.ext === "sheet" ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(f.id)}/export?format=pdf` : `d/${f.id}.pdf`}" download="${esc(f.name.replace(/\.\w+$/, ""))}.pdf">PDF ⤓</a></div></div>
       ${f.dupOf ? `<div class="dwarn"><b>Duplicate.</b> ${esc(f.dupNote)} <a class="lnk" data-go="#files/doc/${f.dupOf}">Open the other copy ›</a></div>` : ""}
       ${pd ? `<div class="dfacts">
         <div><span>Sessions</span><b>${pd.sessions ?? "—"}</b></div><div><span>Duration</span><b>${esc((pd.duration || "—").replace(/\s*\(.*\)/, ""))}</b></div>
