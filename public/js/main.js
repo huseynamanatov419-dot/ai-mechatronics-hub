@@ -527,9 +527,9 @@ renderMentorHome();
 const DFOLDERS = [
   { id: DRIVE_ROOT, key: "", title: "AI & Mechatronics", parent: null, owner: "IMechE ASOIU", modified: "2026-11-03", blurb: "The team's shared Drive folder." },
   { id: "1eqNb3H82fkMltz4nhjvOrMzFjhZHxIIm", key: "proposed", title: "Proposed projects", parent: DRIVE_ROOT, owner: "Hüseyn Amanatov", modified: "2026-10-17", blurb: "Minute sheets for projects the team has put forward, by proposal round." },
-  { id: "1JBOu8EM_4qYzRnU5R85DiZchoRred4_0", key: "proposed/1st", title: "1st Proposals", parent: "1eqNb3H82fkMltz4nhjvOrMzFjhZHxIIm", owner: "Hüseyn Amanatov", modified: "2026-11-03", blurb: "First round: the bootcamp minute sheet and five project ideas, all on the IMechE minute-sheet template." },
-  { id: "1xmFZ156gX1qImJ3eOlHrD9HeKcJ3HeW3", key: "proposed/2nd", title: "2nd Proposals", parent: "1eqNb3H82fkMltz4nhjvOrMzFjhZHxIIm", owner: "Hüseyn Amanatov", modified: "2026-11-03", blurb: "Second round: the AI Agents workshop minute sheet." },
-  { id: "1WVaXyTxoglf2xsJD_5EPe1M8HGln28Cu", key: "approved", title: "Approved Projects", parent: DRIVE_ROOT, owner: "Hüseyn Amanatov", modified: "2026-10-17", blurb: "Proposals the chapter has approved. The Drive folder is still empty; the hub lists approved minute sheets here." },
+  { id: "1JBOu8EM_4qYzRnU5R85DiZchoRred4_0", key: "proposed/1st", title: "1st Proposals", parent: "1eqNb3H82fkMltz4nhjvOrMzFjhZHxIIm", owner: "Hüseyn Amanatov", modified: "2026-12-12", blurb: "First round: the bootcamp minute sheet and five project ideas, all on the IMechE minute-sheet template." },
+  { id: "1xmFZ156gX1qImJ3eOlHrD9HeKcJ3HeW3", key: "proposed/2nd", title: "2nd Proposals", parent: "1eqNb3H82fkMltz4nhjvOrMzFjhZHxIIm", owner: "Hüseyn Amanatov", modified: "2026-12-12", blurb: "Second round: the AI Agents workshop minute sheet." },
+  { id: "1WVaXyTxoglf2xsJD_5EPe1M8HGln28Cu", key: "approved", title: "Approved Projects", parent: DRIVE_ROOT, owner: "Hüseyn Amanatov", modified: "2026-12-12", blurb: "Proposals the chapter has approved: a copy of each approved minute sheet." },
   { id: "16fdCKnrbcPoL0dlMnnu0e3bqJ7_tK18Z", key: "attendance", title: "Attendance Lists", parent: DRIVE_ROOT, owner: "Hüseyn Amanatov", modified: "2026-10-17", blurb: "Attendance sheets, one per project." },
 ];
  /* from the shared store: files/meta */
@@ -544,7 +544,7 @@ const dFilesIn = id => id === APPROVED_ID ? DFILES.filter(f => f.prop && !f.dupO
 const dDeep = id => dFilesIn(id).length + dUploads(id).length + dKids(id).reduce((a, k) => a + dDeep(k.id), 0);
 const dSize = b => b > 1e6 ? (b / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB";
 const dDate = d => fmtDate(d, { day: "numeric", month: "short", year: "numeric" });
-const dDriveUrl = f => f.ext === "sheet" ? `https://docs.google.com/spreadsheets/d/${f.id}/edit` : `https://drive.google.com/file/d/${f.id}/view`;
+const dDriveUrl = (f, folderId) => f.ext === "sheet" ? `https://docs.google.com/spreadsheets/d/${f.id}/edit` : `https://drive.google.com/file/d/${folderId === APPROVED_ID && f.approvedCopy ? f.approvedCopy : (f.drive || f.id)}/view`;
 const dFolderUrl = id => `https://drive.google.com/drive/folders/${id}`;
 const propOf = pid => PROPOSALS.find(p => p.id === pid) || (pid === "agents" ? { id: "agents", title: "Agentic AI: From Models to Systems", tags: ["AI", "Education"] } : pid === "bootcamp" ? { id: "bootcamp", title: "AI & Mechatronics Career Bootcamp", tags: ["Robotics", "Mechatronics", "Electronics"] } : null);
 const stageOf = pid => D_META.stage[pid] || (pid === "agents" || pid === "bootcamp" ? "approved" : "1st");

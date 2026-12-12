@@ -95,12 +95,12 @@ function renderDoc(id, tab) {
   const sec = n => { const s = pd.secs[n]; if (!s) return ""; return `<section class="dsec"><h5>${typeof n === "number" ? n + ". " : ""}${esc(s.t)}</h5>${s.h || `<p class="note">Left empty in the minute sheet.</p>`}</section>`; };
   const body = tab === "original"
     ? `<div class="pv-sec"><div class="dpdf"><iframe src="d/${f.id}.pdf" title="${esc(f.name)}"></iframe></div>
-        <p class="note" style="margin-top:8px">${f.ext === "sheet" ? "PDF export of the Google Sheet." : "PDF copy of the Word file."} <a class="lnk" href="d/${f.id}.pdf" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`
+        <p class="note" style="margin-top:8px">${f.ext === "sheet" ? "PDF export of the Google Sheet." : f.ext === "pdf" ? "The PDF stored in Google Drive." : "PDF copy of the Word file."} <a class="lnk" href="d/${f.id}.pdf" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`
     : `<div class="pv-sec dread">${DTABS.find(t => t[0] === tab)[2].map(sec).join("")}</div>`;
   $("dv-body").innerHTML = `
     <nav class="ptabs" aria-label="Document sections"><button class="back" data-go="#files/${dFolderById(f.parent).key}">‹ ${esc(dFolderById(f.parent).title)}</button>${tabs.map(([k, t]) => `<button class="${k === tab ? "on" : ""}" data-go="#files/doc/${f.id}/${k}">${t}</button>`).join("")}</nav>
     <div class="pv-sec dhead">${crumbs(f.parent, p ? p.title : f.name)}
-      <div class="dh-row"><div class="dh-file"><span class="dr-ic k-${f.ext}">${DICON[f.ext]}</span><div><b>${esc(f.name)}</b><p class="note">${f.ext === "sheet" ? "Google Sheet" : "Word document"} · ${dSize(f.size)} · changed ${dDate(f.modified)}</p></div></div>
+      <div class="dh-row"><div class="dh-file"><span class="dr-ic k-${f.ext}">${DICON[f.ext]}</span><div><b>${esc(f.name)}</b><p class="note">${f.ext === "sheet" ? "Google Sheet" : f.ext === "pdf" ? "PDF document" : "Word document"} · ${dSize(f.size)} · changed ${dDate(f.modified)}</p></div></div>
         <div class="dh-act">${f.local ? `<span class="pill track">Added in hub · not in Drive yet</span>` : `<a class="btn ghost sm" href="${dDriveUrl(f)}" target="_blank" rel="noopener">Open in Drive ↗</a>`}<a class="btn ghost sm" href="d/${f.id}.pdf" download="${esc(f.name.replace(/\.\w+$/, ""))}.pdf">PDF ⤓</a></div></div>
       ${f.dupOf ? `<div class="dwarn"><b>Duplicate.</b> ${esc(f.dupNote)} <a class="lnk" data-go="#files/doc/${f.dupOf}">Open the other copy ›</a></div>` : ""}
       ${pd ? `<div class="dfacts">
