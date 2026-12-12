@@ -48,7 +48,10 @@ function pushCard(step) {
       <div class="pc-row"><button class="btn sm" data-penable>Turn on notifications</button><button class="pc-later" data-plater>Not now</button></div>`,
     on: `<div class="pc-top"><span class="pc-bell">✅</span><div><b>Notifications are on</b><p>You will get hub news on this device. A test message is on its way if one is waiting for you.</p></div></div>`,
     blocked: `<div class="pc-top"><span class="pc-bell">🚫</span><div><b>Notifications are blocked</b><p>Your browser said no. Allow notifications for this site in the browser settings, then reload the hub.</p></div></div><button class="pc-later" data-plater>Close</button>`,
-    nosupport: `<div class="pc-top"><span class="pc-bell">ℹ️</span><div><b>This browser can't receive notifications</b><p>Try Chrome or Edge on a computer or Android phone. You will still see new updates on the bell when you open the hub.</p></div></div><button class="pc-later" data-plater>OK</button>`,
+    nosupport: /Claude\/|Electron/.test(navigator.userAgent)
+      ? `<div class="pc-top"><span class="pc-bell">🌐</span><div><b>Open the hub in your normal browser</b><p>This is a built-in app window, and app windows have no notification service. Open the hub in Chrome, Edge or Opera (or on your phone) and turn notifications on there.</p></div></div>
+        <div class="pc-row"><button class="btn sm" data-pcopy>Copy hub link</button><button class="pc-later" data-plater>OK</button></div>`
+      : `<div class="pc-top"><span class="pc-bell">ℹ️</span><div><b>This browser can't receive notifications</b><p>Try Chrome, Edge or Opera on a computer, or Chrome on an Android phone. You will still see new updates on the bell when you open the hub.</p></div></div><button class="pc-later" data-plater>OK</button>`,
   }[step];
   c.innerHTML = `<button class="pc-x" data-plater aria-label="Close">✕</button>${html}`; c.hidden = false;
   if (step === "on") setTimeout(() => { c.hidden = true; }, 5000);
@@ -72,6 +75,7 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-penable]")) return pushEnable(false);
   if (e.target.closest("[data-pdone]")) { pushLs("hub-push-later", Date.now() + 864e5 * 30); $("push-card").hidden = true; return; }
   if (e.target.closest("[data-plater]")) { pushLs("hub-push-later", Date.now() + 864e5 * 3); $("push-card").hidden = true; return; }
+  if (e.target.closest("[data-pcopy]")) { navigator.clipboard?.writeText(location.origin + "/").then(() => { e.target.closest("[data-pcopy]").textContent = "Copied ✓"; }).catch(() => {}); return; }
   if (e.target.closest("[data-popen]")) { pushLs("hub-push-later", "0"); pushCard(PUSH.ios && !PUSH.standalone ? "iphone" : "enable"); }
 });
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", pushInit) : pushInit();
