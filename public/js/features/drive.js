@@ -45,9 +45,11 @@ function addBox(folderId) {
 function pipelineHTML() {
   const ps = [propOf("bootcamp"), ...PROPOSALS, propOf("agents")].filter(p => DFILES.some(f => f.prop === p.id));
   return `<div class="dpipe">${STAGES.map(([k, t], i) => {
-    const list = ps.filter(p => stageOf(p.id) === k);
+    /* a minute sheet stays in the round where it was proposed, and an approved one also shows under Approved (as in Google Drive) */
+    const round = p => { const f = DFILES.find(x => x.prop === p.id && !x.dupOf); return f && f.parent === "1xmFZ156gX1qImJ3eOlHrD9HeKcJ3HeW3" ? "2nd" : "1st"; };
+    const list = ps.filter(p => k === "approved" ? stageOf(p.id) === "approved" : round(p) === k && (stageOf(p.id) === k || stageOf(p.id) === "approved"));
     return `<div class="dps ${list.length ? "" : "z"}"><div class="dps-h"><span class="mk s-${list.length ? "A" : "N"}">${i + 1}</span><b>${t}</b><span class="note">${list.length}</span></div>
-      ${list.map(p => { const f = DFILES.find(x => x.prop === p.id && !x.dupOf); return `<button class="dps-c" data-go="#files/doc/${f.id}">${esc(p.title)}</button>`; }).join("") || `<span class="note">Nothing here yet</span>`}</div>`;
+      ${list.map(p => { const f = DFILES.find(x => x.prop === p.id && !x.dupOf); return `<button class="dps-c" data-go="#files/doc/${f.id}">${esc(p.title)}${k !== "approved" && stageOf(p.id) === "approved" ? ` <span class="dps-ok">✓ Approved</span>` : ""}</button>`; }).join("") || `<span class="note">Nothing here yet</span>`}</div>`;
   }).join(`<span class="dps-ar" aria-hidden="true">→</span>`)}</div>`;
 }
 function compareHTML() {
@@ -95,7 +97,7 @@ function renderDoc(id, tab) {
   const sec = n => { const s = pd.secs[n]; if (!s) return ""; return `<section class="dsec"><h5>${typeof n === "number" ? n + ". " : ""}${esc(s.t)}</h5>${s.h || `<p class="note">Left empty in the minute sheet.</p>`}</section>`; };
   const body = tab === "original"
     ? (f.ext === "sheet"
-      ? `<div class="pv-sec"><div class="dpdf dsheet"><iframe src="https://docs.google.com/spreadsheets/d/${encodeURIComponent(f.id)}/edit?rm=minimal" title="${esc(f.name)}" allow="clipboard-write"></iframe></div>
+      ? `<div class="pv-sec"><div class="szbar" role="toolbar" aria-label="Sheet zoom"><button class="btn ghost sm" data-szoom="-1" aria-label="Zoom out">−</button><span class="szv" id="szv">${Math.round(dSheetZoom * 100)}%</span><button class="btn ghost sm" data-szoom="1" aria-label="Zoom in">+</button><button class="btn ghost sm" data-szoom="0">Fit</button><button class="btn ghost sm" data-sfull>⛶ Full screen</button></div><div class="dpdf dsheet" id="dsheet" style="--sz:${dSheetZoom}"><iframe src="https://docs.google.com/spreadsheets/d/${encodeURIComponent(f.id)}/edit?rm=minimal" title="${esc(f.name)}" allow="clipboard-write"></iframe></div>
         <p class="note" style="margin-top:8px">The live Google Sheet. Signed in to Google with edit access, you can edit it right here; everyone else sees it read-only. <a class="lnk" href="${dDriveUrl(f)}" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`
       : `<div class="pv-sec"><div class="dpdf"><iframe src="d/${f.id}.pdf" title="${esc(f.name)}"></iframe></div>
         <p class="note" style="margin-top:8px">${f.ext === "pdf" ? "The PDF stored in Google Drive." : "PDF copy of the Word file."} <a class="lnk" href="d/${f.id}.pdf" target="_blank" rel="noopener">Open full screen ↗</a></p></div>`)
@@ -145,3 +147,12 @@ function renderDriveHome() {
   const top = dKids(DRIVE_ROOT);
   $("drive-home").innerHTML = `<div class="dgrid sm">${top.map(folderTile).join("")}</div>`;
 }
+
+/* Sheet zoom inside the hub: scales only the embedded Google Sheet, never the hub itself */
+let dSheetZoom = 1;
+document.addEventListener("click", e => {
+  const z = e.target.closest("[data-szoom]");
+  if (z) { const d = +z.dataset.szoom; dSheetZoom = d === 0 ? 1 : Math.min(2, Math.max(0.5, Math.round((dSheetZoom + d * 0.1) * 10) / 10));
+    $("dsheet")?.style.setProperty("--sz", dSheetZoom); const v = $("szv"); if (v) v.textContent = Math.round(dSheetZoom * 100) + "%"; return; }
+  if (e.target.closest("[data-sfull]")) { const w = $("dsheet"); if (!w) return; if (document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen?.().catch(() => window.open(w.querySelector("iframe").src.replace("rm=minimal", ""), "_blank")); }
+});
