@@ -99,3 +99,11 @@ v1 ilə v2 headless brauzerdə (Playwright) yan-yana açıldı. Bütün menyu b�
 ## Növbəti mərhələ: React
 
 v2 kodu fayllara ayırır, amma hələ köhnə üsulla işləyir: hər şey bir ümumi qlobal sahədədir və HTML sətir şəklində qurulur. Növbəti mərhələdə bölmələr bir-bir **React komponentlərinə** keçəcək: `src/components/Team.jsx`, `Mentors.jsx` və s. Data isə `import` ilə gələcək. Bu, Efficio saytında istifadə olunan quruluşdur. Hər mərhələdən sonra sayt işlək qalır.
+
+## Şəxsi linklər (tanınma)
+
+Hər üzvün şəxsi linki var: `https://ai-mechatronics-hub.vercel.app/?me=KOD`. Linki hansı cihazda (telefon, noutbuk) bir dəfə açsa, sayt həmin cihazda onu tanıyır və "Who are you?" bir daha çıxmır. Kodun özü kodda saxlanmır, yalnız SHA-256 həşi saxlanır: `public/js/data/people.js` → `ME_LINKS`. Yeni üzv üçün yeni kod yaradılır və həşi oraya əlavə olunur.
+
+## Google Drive ilə əlaqə
+
+Team drive bölməsindəki hər qovluğun "Open in Drive ↗" düyməsi və **Live view from Google Drive** bloku var. Live view birbaşa Drive-dan gəlir, yəni həmişə aktualdır. Hub-dakı fayl siyahısı (`public/js/data/drive.js`) Claude-un Drive-dan çıxardığı surətdir və hər dəyişiklikdə yenilənir.

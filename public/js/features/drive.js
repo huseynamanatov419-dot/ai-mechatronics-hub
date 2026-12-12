@@ -65,6 +65,7 @@ function renderFolder(key) {
     <div class="pv-sec dhead">${crumbs(f.id)}
       <div class="dh-row"><div><p class="note">${esc(f.blurb)} · owner ${esc(f.owner)} · changed ${dDate(f.modified)}</p></div>
         <a class="btn ghost sm" href="${dFolderUrl(f.id)}" target="_blank" rel="noopener">Open in Drive ↗</a></div>
+      <details class="d-live"><summary>Live view from Google Drive <span class="note">· always current, read-only</span></summary><iframe title="Google Drive folder ${esc(f.title)}" loading="lazy" src="https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(f.id)}#list"></iframe></details>
       ${isRoot ? `<div class="at-top" style="margin-top:14px">
         <div class="at-kpi hl"><div class="k">Files</div><div class="v">${all}</div><div class="d">${DFOLDERS.length - 1} folders · ${D_META.uploads.length} added in hub</div></div>
         <div class="at-kpi"><div class="k">Proposals</div><div class="v">${nProps}</div><div class="d">minute sheets · 1 duplicate flagged</div></div>

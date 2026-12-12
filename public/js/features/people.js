@@ -73,8 +73,9 @@ function showPreviewBanner() {
 async function initPeople() {
   try { PEOPLE.user = await window.claude?.use?.("user"); PEOPLE.uid = await PEOPLE.user?.id?.() ?? null; } catch (e) {}
   try { PEOPLE.me = localStorage.getItem("hub-me"); } catch (e) {}
+  await applyPersonalLink();
   PEOPLE.prevVisit = +lsGet("hub-last-visit", 0) || 0; lsSet("hub-last-visit", Date.now()); lsSet("hub-visits", (+lsGet("hub-visits", 0) || 0) + 1);
-  if (!isOwner && PEOPLE.me === OWNER_NAME) PEOPLE.me = null;
+  if (!isOwner && window.claude && PEOPLE.me === OWNER_NAME) PEOPLE.me = null;
   if (isOwner) PEOPLE.me = TEAM.find(m => m.id === "huseyn")?.name || PEOPLE.me;
   if (db) {
     try { db.collection("people").onSnapshot(qs => {
@@ -89,7 +90,7 @@ async function initPeople() {
       if (typeof renderMentorHome === "function") { renderMentorHome(); renderChapter(); if (!$("mentor-view").hidden && !document.activeElement?.matches?.("#mentor-view select, #mentor-view input, #mentor-view textarea")) renderMentors(); }
       const mine = PEOPLE.claims.find(c => c.uid === PEOPLE.uid);
       if (mine && !isOwner && !PREVIEW) PEOPLE.me = mine.name;
-      if (!isOwner && PEOPLE.me === OWNER_NAME) { PEOPLE.me = null; try { localStorage.removeItem("hub-me"); } catch (e) {} }
+      if (!isOwner && window.claude && PEOPLE.me === OWNER_NAME) { PEOPLE.me = null; try { localStorage.removeItem("hub-me"); } catch (e) {} }
       if (typeof renderMeChip === "function") { renderMeChip(); rebuildChat(); renderChat(true); }
       renderOnline();
       if (!PEOPLE.asked) { PEOPLE.asked = true; if (mine && PEOPLE.uid) db.doc("people/" + PEOPLE.uid).update({ seen: Date.now() }).catch(() => {}); if (!PEOPLE.me && !isOwner) setTimeout(openPicker, 1200); }
@@ -106,4 +107,13 @@ async function initPeople() {
   }
   renderOnline(); renderPeopleHome(); showPreviewBanner();
   if (!PEOPLE.room) setTimeout(showGreeting, 1500);
+}
+
+/* Personal links: hub-url/?me=CODE recognises a member on any device (phone, laptop) without the picker.
+   Only SHA-256 hashes of the codes are stored (data/people.js → ME_LINKS). */
+async function applyPersonalLink() {
+  let code = null; try { code = new URLSearchParams(location.search).get("me"); } catch (e) {}
+  if (!code) return;
+  try { const name = ME_LINKS[await sha256(code.trim())]; if (name && !(window.claude && name === OWNER_NAME && !isOwner)) { PEOPLE.me = name; localStorage.setItem("hub-me", name); } } catch (e) {}
+  try { const u = new URL(location.href); u.searchParams.delete("me"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
 }
