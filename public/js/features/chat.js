@@ -58,6 +58,7 @@ function bellHTML() {
   const r = +lsGet("hub-nread", 0);
   const list = NOTICES.filter(forMe).sort((a, b) => b.at - a.at).slice(0, 30);
   return `<div class="op-h"><b>Notifications</b><span class="note">${list.length ? list.length + " total" : ""}</span></div>
+    <button class="btn ghost sm" data-popen style="justify-self:stretch;justify-content:center">📲 Get notifications on this device</button>
     ${isOwner && db && !PREVIEW ? `<button class="btn sm" data-ncompose style="justify-self:stretch;justify-content:center">📣 Notify everyone</button>` : ""}
     ${list.length ? `<div class="nlist">${list.map(n => `<div class="nrow ${n.at > r ? "new" : ""}"><span class="ni">${(NKIND[n.kind] || NKIND.custom)[0]}</span><span><b>${esc(n.title)}</b>${n.body ? `<small>${esc(n.body)}</small>` : ""}<i>${esc(ago(n.at))}</i></span>${n.link ? `<a class="lnk" data-chgo="${esc(n.link)}">Open ›</a>` : "<span></span>"}${isOwner && db && !PREVIEW ? `<button class="ib" data-ndel="${esc(n.id)}" title="Delete for everyone" aria-label="Delete notification">✕</button>` : ""}</div>`).join("")}</div>`
       : `<p class="note" style="margin:0">Nothing yet. When Hüseyn updates attendance or posts news, it appears here${db ? " and pops up for everyone in the hub" : ""}.</p>`}`;

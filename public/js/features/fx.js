@@ -26,7 +26,7 @@ function fxCircuit(seed, kind) {
     : kind === "net" ? pads.map(([x, y], i) => pads.slice(i + 1, i + 3).map(([a, b]) => `<line class="fx-link" x1="${x}" y1="${y}" x2="${a}" y2="${b}"/>`).join("")).join("")
     : kind === "robot" ? `<g class="fx-chip"><rect x="${W - 210}" y="34" width="72" height="52" rx="8"/>${[0, 1, 2, 3].map(i => `<line x1="${W - 222}" y1="${44 + i * 11}" x2="${W - 210}" y2="${44 + i * 11}"/><line x1="${W - 138}" y1="${44 + i * 11}" x2="${W - 126}" y2="${44 + i * 11}"/>`).join("")}</g>` : "";
   return `<svg class="fx-circ" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${extra}
-    ${paths.map((d, i) => `<path class="fx-tr" d="${d}"/><path class="fx-pulse" style="animation-delay:${(-r() * 6).toFixed(2)}s;animation-duration:${(4 + r() * 4).toFixed(2)}s" d="${d}"/>`).join("")}
+    ${paths.map((d, i) => `<path class="fx-tr" d="${d}"/><path class="fx-pulse" style="animation-delay:${(-r() * 18).toFixed(2)}s;animation-duration:${(12 + r() * 12).toFixed(2)}s" d="${d}"/>`).join("")}
     ${pads.map(([x, y]) => `<circle class="fx-pad" cx="${x}" cy="${y}" r="3.2"/>`).join("")}</svg>`;
 }
 function fxHeaders() {
