@@ -113,6 +113,14 @@ async function initPeople() {
    Only SHA-256 hashes of the codes are stored (data/people.js → ME_LINKS). */
 async function applyPersonalLink() {
   let code = null; try { code = new URLSearchParams(location.search).get("me"); } catch (e) {}
+  /* ?who=Name comes from an iPhone Home Screen app, whose storage is separate from Safari's (see push.js) */
+  let who = null; try { who = new URLSearchParams(location.search).get("who"); } catch (e) {}
+  if (who && !code) {
+    const ok = [...TEAM, ...CHAPTER].some(m => m.name === who) || (typeof TEST_PEOPLE !== "undefined" && TEST_PEOPLE.includes(who));
+    if (ok && !(window.claude && who === OWNER_NAME && !isOwner)) { PEOPLE.me = who; try { localStorage.setItem("hub-me", who); } catch (e) {} }
+    try { const u = new URL(location.href); u.searchParams.delete("who"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
+    return;
+  }
   if (!code) return;
   try { const name = ME_LINKS[await sha256(code.trim())]; if (name && !(window.claude && name === OWNER_NAME && !isOwner)) { PEOPLE.me = name; localStorage.setItem("hub-me", name); } } catch (e) {}
   try { const u = new URL(location.href); u.searchParams.delete("me"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}

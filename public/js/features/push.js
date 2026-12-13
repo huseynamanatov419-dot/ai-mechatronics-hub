@@ -27,6 +27,13 @@ async function pushMaybeAsk() {
   if (Notification.permission === "denied" || pushLs("hub-push-done")) return;
   pushCard(PUSH.ios ? "enable" : "ask");
 }
+/* iPhone: the Home Screen app keeps its own storage and starts at the saved address, so before the member
+   adds it we put their name in the address (?who=) and drop the manifest, which would otherwise force "/". */
+function pushPrepIos() {
+  const me = typeof myName === "function" ? myName() : ""; if (!me) return;
+  try { const u = new URL(location.href); u.searchParams.set("who", me); history.replaceState(null, "", u.pathname + u.search); } catch (e) {}
+  document.querySelector('link[rel="manifest"]')?.remove();
+}
 function pushCard(step) {
   let c = document.getElementById("push-card");
   if (!c) { c = document.createElement("div"); c.id = "push-card"; c.className = "push-card"; c.setAttribute("role", "dialog"); c.setAttribute("aria-label", "Hub notifications"); document.body.appendChild(c); }
@@ -71,11 +78,11 @@ async function pushEnable(silent) {
 }
 document.addEventListener("click", e => {
   const d = e.target.closest("[data-pdev]");
-  if (d) { const k = d.dataset.pdev; if (k === "iphone") pushCard(PUSH.standalone ? "enable" : "iphone"); else pushCard(PUSH.ok ? "enable" : "nosupport"); return; }
+  if (d) { const k = d.dataset.pdev; if (k === "iphone") { if (!PUSH.standalone) pushPrepIos(); pushCard(PUSH.standalone ? "enable" : "iphone"); } else pushCard(PUSH.ok ? "enable" : "nosupport"); return; }
   if (e.target.closest("[data-penable]")) return pushEnable(false);
   if (e.target.closest("[data-pdone]")) { pushLs("hub-push-later", Date.now() + 864e5 * 30); $("push-card").hidden = true; return; }
   if (e.target.closest("[data-plater]")) { pushLs("hub-push-later", Date.now() + 864e5 * 3); $("push-card").hidden = true; return; }
   if (e.target.closest("[data-pcopy]")) { navigator.clipboard?.writeText(location.origin + "/").then(() => { e.target.closest("[data-pcopy]").textContent = "Copied ✓"; }).catch(() => {}); return; }
-  if (e.target.closest("[data-popen]")) { pushLs("hub-push-later", "0"); pushCard(PUSH.ios && !PUSH.standalone ? "iphone" : "enable"); }
+  if (e.target.closest("[data-popen]")) { pushLs("hub-push-later", "0"); if (PUSH.ios && !PUSH.standalone) pushPrepIos(); pushCard(PUSH.ios && !PUSH.standalone ? "iphone" : "enable"); }
 });
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", pushInit) : pushInit();
