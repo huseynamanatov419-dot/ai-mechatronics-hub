@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset=utf8><meta name="robots" content="noindex, nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
-<!-- Entry screen: slide the plug into the socket to power the hub up (public/js/features/splash.js) -->
+<!-- Entry screen: 3-second power-up loading (public/js/features/splash.js) -->
 <div id="splash" class="splash" role="dialog" aria-label="Welcome to the AI & Mechatronics Hub">
   <svg class="sp-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <path d="M0 160 H260 L320 220 H520"/><path d="M1200 140 H930 L880 190 H700"/><path d="M0 640 H300 L360 580 H500"/><path d="M1200 660 H900 L840 600 H690"/>
@@ -15,10 +15,10 @@
     <div class="sp-track" id="sp-track">
       <span class="sp-src" aria-hidden="true"></span>
       <span class="sp-wire" id="sp-wire"></span>
-      <button class="sp-plug" id="sp-plug" role="slider" aria-label="Slide the plug into the socket to enter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><i></i></button>
+      <span class="sp-plug" id="sp-plug" aria-hidden="true"><i></i><i></i></span>
       <span class="sp-sock" aria-hidden="true"><b></b></span>
     </div>
-    <p class="sp-hint" id="sp-hint">Slide to power up the hub</p>
+    <p class="sp-hint" id="sp-hint" role="status">Powering up · 0%</p>
   </div>
 </div>
 <script>try{if(sessionStorage.getItem("hub-powered")||/^#./.test(location.hash)||matchMedia("print").matches)document.getElementById("splash").remove();}catch(e){}</script>

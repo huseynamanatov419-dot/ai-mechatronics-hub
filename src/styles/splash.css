@@ -25,12 +25,11 @@
 .sp-wire { position: absolute; left: 23px; top: 50%; height: 3px; margin-top: -1.5px; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ffb3c0)); box-shadow: 0 0 calc(6px + 10px * var(--k)) var(--accent); }
 .sp-wire::after { content: ""; position: absolute; inset: -1px 0; background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255,255,255,.9) 14px 18px); animation: spCurrent .6s linear infinite; opacity: calc(.3 + var(--k)); border-radius: 3px; }
 @keyframes spCurrent { to { background-position: 18px 0; } }
-.sp-plug { position: absolute; left: 4px; top: 4px; width: 54px; height: 54px; border-radius: 50%; border: 0; cursor: grab; touch-action: none; display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-right: 6px;
+.sp-plug { position: absolute; left: 4px; top: 4px; width: 54px; height: 54px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: flex-end; gap: 3px; padding-right: 6px;
   background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000)); box-shadow: 0 10px 24px -8px var(--accent), inset 0 1px 0 rgba(255,255,255,.35); z-index: 2; }
 .sp-plug i { display: block; width: 10px; height: 4px; border-radius: 2px; background: #f4f4f4; box-shadow: 0 1px 0 rgba(0,0,0,.25); transform: translateX(9px); }
 .sp-plug { flex-direction: column; justify-content: center; align-items: flex-end; }
 .sp-plug:active { cursor: grabbing; } .sp-plug:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; }
-.sp-track:not(.live) .sp-plug { animation: spNudge 2.6s 1.6s ease-in-out infinite; }
 .splash.on .sp-plug { animation: none; }
 @keyframes spNudge { 0%, 70%, 100% { translate: 0; } 80% { translate: 14px; } 90% { translate: 0; } }
 .sp-track.snap .sp-plug, .sp-track.snap .sp-wire { transition: transform .35s cubic-bezier(.3,1.4,.5,1), width .35s cubic-bezier(.3,1.4,.5,1); }
