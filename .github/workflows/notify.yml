@@ -9,4 +9,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: sleep 150
-      - run: curl -fsS https://ai-mechatronics-hub.vercel.app/api/notify || true
+      - run: curl -fsS https://imeche-aim.vercel.app/api/notify || true

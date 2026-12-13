@@ -102,7 +102,7 @@ v2 kodu fayllara ayırır, amma hələ köhnə üsulla işləyir: hər şey bir 
 
 ## Şəxsi linklər (tanınma)
 
-Hər üzvün şəxsi linki var: `https://ai-mechatronics-hub.vercel.app/?me=KOD`. Linki hansı cihazda (telefon, noutbuk) bir dəfə açsa, sayt həmin cihazda onu tanıyır və "Who are you?" bir daha çıxmır. Kodun özü kodda saxlanmır, yalnız SHA-256 həşi saxlanır: `public/js/data/people.js` → `ME_LINKS`. Yeni üzv üçün yeni kod yaradılır və həşi oraya əlavə olunur.
+Hər üzvün şəxsi linki var: `https://imeche-aim.vercel.app/?me=KOD`. Linki hansı cihazda (telefon, noutbuk) bir dəfə açsa, sayt həmin cihazda onu tanıyır və "Who are you?" bir daha çıxmır. Kodun özü kodda saxlanmır, yalnız SHA-256 həşi saxlanır: `public/js/data/people.js` → `ME_LINKS`. Yeni üzv üçün yeni kod yaradılır və həşi oraya əlavə olunur.
 
 ## Google Drive ilə əlaqə
 
