@@ -37,3 +37,10 @@
   .top-row.floating { position: fixed; top: 16px; right: 18px; z-index: 61; }
 }
 
+
+/* official logo in the rail and on the entry screen, on white so the colours stay true */
+.logo.img { background: #fff; border: 1px solid var(--line); padding: 5px; }
+.logo.img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sp-logo.img, .splash.on .sp-logo.img { background: #fff; }
+.sp-logo.img img { width: 74%; height: 74%; object-fit: contain; display: block; }
+.sp-logo.img img { width: 90%; height: 90%; } .logo.img { padding: 3px; }
