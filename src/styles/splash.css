@@ -39,3 +39,15 @@
 .sp-hint { margin: 16px 0 0; font: 500 12px var(--f-mono, monospace); color: var(--muted); letter-spacing: .06em; }
 @media (prefers-reduced-motion: reduce) { .splash *, .splash { animation: none !important; transition: opacity .3s !important; } .sp-bg path { stroke-dashoffset: 0; } .sp-bg circle { opacity: 1; } }
 .splash.on .sp-plug { box-shadow: 0 0 0 4px #3cff8f, 0 0 26px #3cff8f, 0 0 60px color-mix(in srgb, #3cff8f 50%, transparent); transition: box-shadow .3s; }
+/* progress ring around the logo */
+.sp-ring { position: relative; width: 150px; height: 150px; display: grid; place-items: center; }
+.sp-prog { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(0deg); overflow: visible; }
+.sp-rt { fill: none; stroke: color-mix(in srgb, var(--accent) 14%, transparent); stroke-width: 3; }
+.sp-rb { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; filter: drop-shadow(0 0 4px var(--accent)); }
+.sp-dot { fill: #fff; stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
+.splash.on .sp-rb { stroke: #3cff8f; filter: drop-shadow(0 0 8px #3cff8f); transition: stroke .25s; }
+.splash.on .sp-dot { opacity: 0; transition: opacity .2s; }
+.splash.on .sp-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #3cff8f; animation: spPulse .6s ease-out forwards; }
+@keyframes spPulse { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+.sp-ring .sp-logo { box-shadow: none; }
+.sp-hi { margin-bottom: 8px !important; }
